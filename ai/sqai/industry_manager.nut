@@ -563,6 +563,11 @@ class industry_manager_t extends manager_t
       line.build_line = world.get_time()
     }*/
 
+    dbgprint("Check line " + line.get_name())
+    if ( our_player.nr == 6 && print_message_box == 6 ) {
+      gui.add_message_at(our_player, "Check line " + line.get_name(), world.get_time())
+    }
+
     // set next check
     line.next_check = world.get_time().ticks + world.get_time().ticks_per_month
 
@@ -596,14 +601,29 @@ class industry_manager_t extends manager_t
       // route is backward from end to start
 
       if ("err" in result) {
-        gui.add_message_at(our_player, " ### no route found: " + result.err, start)
-        gui.add_message_at(our_player, " ### line: " + line.get_name(), world.get_time())
-        gui.add_message_at(our_player, " ### start: " + coord3d_to_string(start) + " ### end: " + coord_to_string(end), start)
+        //gui.add_message_at(our_player, " ### no route found: " + result.err, start)
+        //gui.add_message_at(our_player, " ### line: " + line.get_name(), world.get_time())
+        //gui.add_message_at(our_player, " ### start: " + coord3d_to_string(start) + " ### end: " + coord_to_string(end), start)
+
+        local way_obj = start.find_object(mo_way).get_desc()
+        if ( !way_obj.is_available(world.get_time()) ) {
+          way_obj = find_object("way", wt, way_obj.get_topspeed())
+        }
+        local as = astar_builder()
+        as.builder = way_planner_x(our_player)
+        as.way = way_obj
+        as.builder.set_build_types(way_obj)
+        as.bridger = pontifex(our_player, way_obj)
+        if (as.bridger.bridge == null) {
+          as.bridger = null
+        }
+
+        local res = as.search_route([start], [end], 1)
+
         return //nexttile
-      }
-      else {
+      } else {
         //gui.add_message_at(our_player, " ### route found: length =  " +  result.routes.len(), start)
-        // route found, mark tiles
+        // route found
         foreach(node in result.routes) {
           local tile = tile_x(node.x, node.y, node.z)
           nexttile.append(tile)
@@ -617,11 +637,6 @@ class industry_manager_t extends manager_t
         }
         sleep()
       }
-    }
-
-    dbgprint("Check line " + line.get_name())
-    if ( our_player.nr == 6 && print_message_box == 6 ) {
-      gui.add_message_at(our_player, "Check line " + line.get_name(), world.get_time())
     }
 
     local line_new = 0
@@ -689,6 +704,8 @@ class industry_manager_t extends manager_t
               end_l = tile_x(entries[entries.len()-1].x, entries[entries.len()-1].y, entries[entries.len()-1].z)
             }
           }
+
+
           if ( test_halt_waytypes(end_l) == 1 && end_l.get_halt().get_factory_list().len() == 0 ) {
             //::debug.pause()
             local erreg = destroy_line(line, link.freight, link)
@@ -723,6 +740,7 @@ class industry_manager_t extends manager_t
     local cnv_retired = []
     local new_cnv_add_line = false
     local stucked_cnv = []
+    local no
     local cnv_depot = []
     {
       local list = []
