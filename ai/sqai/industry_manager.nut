@@ -599,12 +599,14 @@ class industry_manager_t extends manager_t
       local result = asf.search_route([start], [end])
       // result is contains routes-array or error message
       // route is backward from end to start
+      local result_r = asf.search_route([end], [start])
 
-      if ("err" in result) {
+      if ( "err" in result || "err" in result_r ) {
         //gui.add_message_at(our_player, " ### no route found: " + result.err, start)
         //gui.add_message_at(our_player, " ### line: " + line.get_name(), world.get_time())
         //gui.add_message_at(our_player, " ### start: " + coord3d_to_string(start) + " ### end: " + coord_to_string(end), start)
 
+        // repairs interrupted routes
         local way_obj = start.find_object(mo_way).get_desc()
         if ( !way_obj.is_available(world.get_time()) ) {
           way_obj = find_object("way", wt, way_obj.get_topspeed())
@@ -618,7 +620,12 @@ class industry_manager_t extends manager_t
           as.bridger = null
         }
 
-        local res = as.search_route([start], [end], 1)
+        if ( "err" in result ) {
+          local res = as.search_route([start], [end], 1)
+        }
+        if ( "err" in result_r ) {
+          local res = as.search_route([end], [start], 1)
+        }
 
         return //nexttile
       } else {
@@ -781,7 +788,14 @@ class industry_manager_t extends manager_t
       if ( cnv_count > 10 ) {
         cnv_remove_count = abs(cnv_count / 2)
         //gui.add_message_at(our_player, "(738) ####  cnv_remove_count " + cnv_remove_count, world.get_time())
+      } else if ( cnv_count < 10 ) {
+        // do not remove cnv if it was removed in the previous month
+        local cnv_count = line.get_convoy_count()
+        if ( cnv_count[1] > cnv_count[0] || cnv_count[2] > cnv_count[1] ) {
+          cnv_remove_count = 0
+        }
       }
+
       local loading_cnv_stucked = 0
 
       for ( local i = 0; i < cnv_count; i++ ) {
@@ -1140,10 +1154,14 @@ class industry_manager_t extends manager_t
       } else if ( line.optimize_way_line >= 3 && our_player.get_current_cash() > 1000000 && world.get_time().year >= 1950 ) {
         local err = optimize_way_line(nexttile, wt, line.optimize_way_line, line)
         if ( err ) {
-          line.optimize_way_line = 4
+          line.optimize_way_line++
         }
       }
-      line.optimize_way_time = world.get_time().ticks + world.get_time().ticks_per_month
+      if ( line.optimize_way_line > 3 ) {
+        line.optimize_way_time = world.get_time().ticks + (world.get_time().ticks_per_month * 12)
+      } else {
+        line.optimize_way_time = world.get_time().ticks + world.get_time().ticks_per_month
+      }
     }
 
       if ( bilanz_year < 0 ) {
