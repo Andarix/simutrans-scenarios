@@ -52,6 +52,7 @@ class industry_link_t
   build_cost_rail = 0
   build_cost_road = 0
   build_cost_ship = 0
+  build_cost_air  = 0
   // 1 - link has combined lines
   combined_link = 0
   /*
@@ -195,6 +196,7 @@ class industry_manager_t extends manager_t
    *  1 - build_cost_rail
    *  2 - build_cost_road
    *  3 - build_cost_ship
+   *  4 - build_cost_air
    *
    */
   function set_link_build_cost(src, des, fre, cost, select)
@@ -244,6 +246,16 @@ class industry_manager_t extends manager_t
           i = 1
         }
         break
+      case 4:
+        try {
+          link_list[k].build_cost_air = cost
+        }
+        catch(ev) {
+          // not existing - create entry
+          l.build_cost_air = cost
+          i = 1
+        }
+        break
     }
     if ( i == 1 ) {
       link_list[k] <- l
@@ -267,6 +279,9 @@ class industry_manager_t extends manager_t
         break
       case 3:
         return link.build_cost_ship
+        break
+      case 4:
+        return link.build_cost_air
         break
     }
   }
