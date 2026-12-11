@@ -5217,8 +5217,8 @@ function optimize_way_line(route, wt, int_run, o_line) {
   }
 
   if (count_build > 0 ) {
-    local cs = tile_x(route[route.len()-1].x, route[route.len()-1].y, route[route.len()-1].z)//route[route.len()]
-    local ce = tile_x(route[0].x, route[0].y, route[0].z)//route[0]
+    local cs = square_x(entries[0].x, entries[0].y) //tile_x(route[route.len()-1].x, route[route.len()-1].y, route[route.len()-1].z)//route[route.len()]
+    local ce = square_x(entries[1].x, entries[1].y) //tile_x(route[0].x, route[0].y, route[0].z)//route[0]
 
     local cs_coord = coord_to_string(cs)
     local ce_coord = coord_to_string(ce)
@@ -5312,7 +5312,7 @@ function check_build_tunnel(route, wt) {
         if ( route[i+j].z == check_way_tile[1].z ) {
           j++
           for ( local k = -1; k <= j; k++ ) {
-            if ( dir.is_twoway(route[i+k].get_way_dirs(wt)) ) {
+            if ( dir.is_twoway(route[i+k].get_way_dirs(wt)) && !route[i+k].is_bridge() ) {
               tile_list.append(route[i+k])
               local sig = route[i+k].find_object(mo_signal)
               if ( sig != null ) {
@@ -5457,6 +5457,19 @@ function check_build_tunnel(route, wt) {
               if ("err" in res) {
                 reroute = false
                 // todo build tile_list tiles
+                local tool = command_x(tool_remover)
+
+                err = tool.work(our_player, tile_list[1])
+                err = tool.work(our_player, build_tile)
+
+                for ( local i = 0; i < tile_list.len()-1; i++ ) {
+
+                  local t1 = tile_x( tile_list[i].x, tile_list[i].y, tile_list[i].z )
+                  local t2 = tile_x( tile_list[i+1].x, tile_list[i+1].y, tile_list[i+1].z )
+
+                  err = command_x.build_way(our_player, t1, t2, way, true)
+
+                }
               } else {
                 reroute = true
 
@@ -6966,6 +6979,7 @@ function terraform_way(tiles, tiles_build, tr, tl, way_len, d) {
               // terraform grid down
               if ( print_message_box == 21 ) {
                 gui.add_message_at(b_player, " build_hight.get_slope() " + build_hight.get_slope(), build_hight)
+                gui.add_message_at(b_player, " d " + d, world.get_time())
               }
 
               local tile_build_slope = [3, 1, 9, 37, 39]
@@ -6978,7 +6992,7 @@ function terraform_way(tiles, tiles_build, tr, tl, way_len, d) {
                   if ( tiles_build[i].y > tiles[i].y ) {
                     build_side = 1
                   }
-                } else if ( d == 5 ) {
+                } else if ( d == 5 || d == 12 ) {
                   cy = 1
                   if ( tiles_build[i].x > tiles[i].x ) {
                     build_side = 1
@@ -7005,7 +7019,7 @@ function terraform_way(tiles, tiles_build, tr, tl, way_len, d) {
                   // x/y build way < exists way
                   tile_a1 = square_x(tiles_build[i].x-cy, tiles_build[i].y-cx).get_ground_tile()
                   tile_b1 = square_x(tile_a.x-cy, tile_a.y-cx).get_ground_tile()
-                  tile_a_slope = [9, 12, 13, 1, 4, 39]
+                  tile_a_slope = [9, 12, 13, 1, 4, 39, 28]
                   tile_a_slope_WE = [39, 27, 36]
                   tile_a_slope_NS = [31]
                 }
