@@ -1243,6 +1243,41 @@ class industry_manager_t extends manager_t
               if ( print_message_box == 7 && err != null ) {
                 gui.add_message_at(our_player, " ## err upgrade way: " + err, tile_way_1)
               }
+
+              //
+              if ( i > 1 ) {
+                // 0 - nexttile[i]; 1 - nexttile[i-1]; 2 - nexttile[i-2]
+                local way_dirs = [nexttile[i].get_way_dirs(wt), nexttile[i-1].get_way_dirs(wt), nexttile[i-2].get_way_dirs(wt)]
+                if ( dir.is_threeway(way_dirs[0]) && dir.is_threeway(way_dirs[2]) ) {
+                  local cx = 0
+                  local cy = 0
+                  switch (way_dirs[1]) {
+                    case 3:
+                      cx = 1
+                      cy = -1
+                      break
+                    case 6:
+                      cx = 1
+                      cy = 1
+                      break
+                    case 9:
+                      cx = -1
+                      cy = -1
+                      break
+                    case 12:
+                      cx = -1
+                      cy = 1
+                      break
+                  }
+                  local build_tile = tile_x(nexttile[i-1].x+cx, nexttile[i-1].y+cy, nexttile[i-1].z)
+                  err = command_x.build_way(pl, wayline[i-1], build_tile, way_new, true)
+                  if ( err != null ) {
+                    gui.add_message_at(our_player, " ## err upgrade double way: " + err, build_tile)
+                    err = null
+                  }
+                }
+              }
+
               while ( err != null ) {
                 tile_way_1 = square_x(tile_way_1.x, tile_way_1.y).get_ground_tile()
                 tile_way_2 = square_x(tile_way_2.x, tile_way_2.y).get_ground_tile()
