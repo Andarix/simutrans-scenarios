@@ -310,10 +310,11 @@ class road_connector_t extends manager_t
             if ( private_sign != null ) {
               local sign_name = private_sign.get_name()
               local tile = null
+              local tile_text = "" // for debug
               // private sign only on straight road
               for ( local i = 1; i < 9; i++ ) {
                 tile = route_tiles[route_tiles.len()-i]
-                local tile_text = coord3d_to_string(tile)
+                tile_text = coord3d_to_string(tile)
                 if ( ( tile.get_way_dirs(wt_road) == 5 || tile.get_way_dirs(wt_road) == 10 ) && tile.get_slope() == 0 ) {
                   //local err = command_x.build_sign_at(pl, tile, private_sign)
                   if ( i == 4 ) { break }
@@ -324,8 +325,9 @@ class road_connector_t extends manager_t
                 }
               }
 
-              if ( ( tile.get_way_dirs(wt_road) == 5 || tile.get_way_dirs(wt_road) == 10 ) && tile.get_slope() == 0 ) {
-                local err = command_x.build_sign_at(pl, tile, private_sign)
+              if ( ( tile.get_way_dirs(wt_road) == 5 || tile.get_way_dirs(wt_road) == 10 ) && tile.get_slope() == 0 && tile.find_object(mo_way).get_owner().nr == our_player.nr ) {
+                gui.add_message_at(our_player, coord3d_to_string(tile) + " tile.get_way_dirs(wt_road) " + tile.get_way_dirs(wt_road), world.get_time())
+                local err = command_x.build_sign_at(our_player, tile, private_sign)
               }
 
             }
