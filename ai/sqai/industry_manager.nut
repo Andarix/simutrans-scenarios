@@ -1234,7 +1234,7 @@ class industry_manager_t extends manager_t
         if ( wt == wt_rail && line.double_ways_build > 0 ) {
           costs += line.double_ways_count*8*(way_obj.get_cost()/100)
         }
-        if ( our_player.get_current_cash() > costs ) {
+        if ( our_player.get_current_cash() > costs && wt == wt_rail ) {
           for ( local i = 1; i < nexttile.len(); i++ ) {
             local tile_way_1 = tile_x(nexttile[i-1].x, nexttile[i-1].y, nexttile[i-1].z)
             local tile_way_2 = tile_x(nexttile[i].x, nexttile[i].y, nexttile[i].z)
@@ -1244,7 +1244,7 @@ class industry_manager_t extends manager_t
                 gui.add_message_at(our_player, " ## err upgrade way: " + err, tile_way_1)
               }
 
-              //
+              // upgrade narrow diagonals
               if ( i > 1 ) {
                 // 0 - nexttile[i]; 1 - nexttile[i-1]; 2 - nexttile[i-2]
                 local way_dirs = [nexttile[i].get_way_dirs(wt), nexttile[i-1].get_way_dirs(wt), nexttile[i-2].get_way_dirs(wt)]
@@ -1270,7 +1270,7 @@ class industry_manager_t extends manager_t
                       break
                   }
                   local build_tile = tile_x(nexttile[i-1].x+cx, nexttile[i-1].y+cy, nexttile[i-1].z)
-                  err = command_x.build_way(pl, wayline[i-1], build_tile, way_new, true)
+                  err = command_x.build_way(our_player, nexttile[i-1], build_tile, way_obj, true)
                   if ( err != null ) {
                     gui.add_message_at(our_player, " ## err upgrade double way: " + err, build_tile)
                     err = null
