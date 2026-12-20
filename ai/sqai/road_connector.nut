@@ -136,6 +136,19 @@ class road_connector_t extends manager_t
             return r_t(RT_TOTAL_FAIL)
           }
 
+          // load station test 3 tiles empty
+          if ( fsrc.input.len() > 0 ) {
+            local i = calc_route.routes.len() - 1
+            for ( local j = 0; j < 4; j++ ) {
+              gui.add_message_at(our_player, coord3d_to_string(calc_route.routes[i-j]) + " #### check tile for station ", world.get_time())
+              if ( !test_tile_is_empty(calc_route.routes[i-j]) ) {
+                gui.add_message_at(our_player, coord3d_to_string(calc_route.routes[i-j]) + " #### not 3 tiles empty for station ", calc_route.routes[i-j])
+                return error_handler() //restart_with_phase0()
+              }
+            }
+
+          }
+
           //gui.add_message_at(our_player, "calc route " + coord3d_to_string(c_start[0]) +  " to " + coord3d_to_string(c_end[0]) + ": way tiles = " + calc_route.routes.len() + " bridge tiles = " + calc_route.bridge_lens + " tree tiles = " + calc_route.tiles_tree, world.get_time())
 
           sleep()
