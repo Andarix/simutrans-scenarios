@@ -3207,15 +3207,23 @@ function build_double_track(start_field, wt, station_len) {
       }
 
       if ( err == null ) {
-        if ( print_message_box == 1 ) {
+        if ( print_message_box >= 1 ) {
           gui.add_message_at(b_player, "  build tiles_build[0] " + coord3d_to_string(tiles_build[0]) + " to tiles_build[" + (way_len - 1) + "] " + coord3d_to_string(tiles_build[way_len - 1]), start_field)
         }
-        err = command_x.build_way(b_player, tiles_build[0], tiles_build[way_len - 1], way_obj, true)
+
+        if ( diagonal_st > 0 ) {
+          err = command_x.build_way(b_player, tiles_build[0], tiles[way_len - 1], way_obj, true)
+        } else {
+          err = command_x.build_way(b_player, tiles_build[0], tiles_build[way_len - 1], way_obj, true)
+        }
+
+          // tiles[way_len - 1]
+
         if ( err != null ) {
           gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles[0]) + " to tile " + coord3d_to_string(tiles_build[way_len - 1]), tiles[0])
           err = null
         }
-        if ( print_message_box == 1 ) {
+        if ( print_message_box >= 1 ) {
           gui.add_message_at(b_player, "  build tiles_build[" + (way_len - 1) + "] " + coord3d_to_string(tiles_build[way_len - 1]) + " to tiles[" + (way_len - 1) + "] " + coord3d_to_string(tiles[way_len - 1]), start_field)
         }
         // connect diagonal way
@@ -3334,12 +3342,12 @@ function build_double_track(start_field, wt, station_len) {
       }
     }
     else if ( tiles[0].get_way_dirs(wt) == 9 ) {
-      if ( print_message_box == 1 ) {
+      if ( print_message_box == 3) {
         gui.add_message_at(b_player, "9 build tiles[0] " + coord3d_to_string(tiles[0]) + " to tiles_build[1] " + coord3d_to_string(tiles_build[1]), start_field)
       }
       err = command_x.build_way(b_player, tiles[0], tiles_build[1], way_obj, true)
       if ( err == null ) {
-        if ( print_message_box == 1 ) {
+        if ( print_message_box == 3 ) {
           gui.add_message_at(b_player, "  build tiles_build[1] " + coord3d_to_string(tiles_build[1]) + " to tiles_build[" + (way_len - 4) + "] " + coord3d_to_string(tiles_build[way_len - 4]), start_field)
         }
         err = command_x.build_way(b_player, tiles_build[1], tiles_build[way_len - 4], way_obj, true)
@@ -3347,7 +3355,7 @@ function build_double_track(start_field, wt, station_len) {
           gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles_build[1]) + " to tile " + coord3d_to_string(tiles_build[way_len - 4]), tiles[0])
           err = null
         }
-        if ( print_message_box == 1 ) {
+        if ( print_message_box == 3 ) {
           gui.add_message_at(b_player, "  build tiles_build[" + (way_len - 4) + "] " + coord3d_to_string(tiles_build[way_len - 4]) + " to tiles[" + (way_len - 1) + "] " + coord3d_to_string(tiles[way_len - 1]), start_field)
         }
         err = command_x.build_way(b_player, tiles_build[way_len - 4], tiles[way_len - 1], way_obj, true)
@@ -3359,12 +3367,29 @@ function build_double_track(start_field, wt, station_len) {
       }
     }
     else if ( tiles[0].get_way_dirs(wt) == 3 ) {
-      if ( print_message_box == 1 ) {
+      if ( print_message_box == 3 ) {
         gui.add_message_at(b_player, "3 build tiles[0] " + coord3d_to_string(tiles[0]) + " to tiles_build[1] " + coord3d_to_string(tiles_build[1]), start_field)
       }
-      err = command_x.build_way(b_player, tiles[0], tiles_build[1], way_obj, true)
+      err = command_x.build_way(b_player, tiles[0], tiles_build[0], way_obj, true)
       if ( err == null ) {
-        if ( print_message_box == 1 ) {
+        err = command_x.build_way(b_player, tiles_build[0], tiles_build[way_len - 3], way_obj, true)
+        if ( err != null ) {
+          gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles_build[1]) + " to tile " + coord3d_to_string(tiles_build[way_len - 3]), tiles[0])
+        }
+        if ( err == null ) {
+          err = command_x.build_way(b_player, tiles_build[way_len - 3], tiles[way_len - 1], way_obj, true)
+          if ( err != null ) {
+            gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles_build[way_len - 3]) + " to tile " + coord3d_to_string(tiles[way_len - 1]), tiles[0])
+          }
+        }
+      }
+
+      if ( err != null ) {
+        err = null
+
+      /*err = command_x.build_way(b_player, tiles[0], tiles_build[1], way_obj, true)
+      if ( err == null ) {
+        if ( print_message_box == 3 ) {
           gui.add_message_at(b_player, "  build tiles_build[1] " + coord3d_to_string(tiles_build[1]) + " to tiles_build[" + (way_len - 4) + "] " + coord3d_to_string(tiles_build[way_len - 4]), start_field)
         }
         err = command_x.build_way(b_player, tiles_build[1], tiles_build[way_len - 4], way_obj, true)
@@ -3372,7 +3397,7 @@ function build_double_track(start_field, wt, station_len) {
           gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles_build[1]) + " to tile " + coord3d_to_string(tiles_build[way_len - 4]), tiles[0])
           err = null
         }
-        if ( print_message_box == 1 ) {
+        if ( print_message_box == 3 ) {
           gui.add_message_at(b_player, "  build tiles_build[" + (way_len - 4) + "] " + coord3d_to_string(tiles_build[way_len - 4]) + " to tiles[" + (way_len - 1) + "] " + coord3d_to_string(tiles[way_len - 1]), start_field)
         }
         err = command_x.build_way(b_player, tiles_build[way_len - 4], tiles[way_len - 1], way_obj, true)
@@ -3381,35 +3406,57 @@ function build_double_track(start_field, wt, station_len) {
           err = null
         }
 
+      }*/
+
       }
     }
     else if ( tiles[0].get_way_dirs(wt) == 12 ) {
-      if ( print_message_box == 1 ) {
-        gui.add_message_at(b_player, "12 build tiles[0] " + coord3d_to_string(tiles[0]) + " to tiles_build[1] " + coord3d_to_string(tiles_build[1]), start_field)
+      if ( print_message_box == 3 ) {
+        gui.add_message_at(b_player, "12 build tiles[0] " + coord3d_to_string(tiles[0]) + " to tiles_build[1] " + coord3d_to_string(tiles_build[0]), start_field)
       }
-      err = command_x.build_way(b_player, tiles[0], tiles_build[1], way_obj, true)
+      err = command_x.build_way(b_player, tiles[0], tiles_build[0], way_obj, true)
       if ( err == null ) {
-        if ( print_message_box == 1 ) {
-          gui.add_message_at(b_player, "  build tiles_build[1] " + coord3d_to_string(tiles_build[1]) + " to tiles_build[" + (way_len - 3) + "] " + coord3d_to_string(tiles_build[way_len - 3]), start_field)
+        if ( print_message_box == 3 ) {
+          gui.add_message_at(b_player, " tiles_build[1] " + coord3d_to_string(tiles_build[1]) + " to tiles[way_len - 1] " + coord3d_to_string(tiles[way_len - 1]), world.get_time())
         }
-        err = command_x.build_way(b_player, tiles_build[1], tiles_build[way_len - 3], way_obj, true)
+        err = command_x.build_way(b_player, tiles_build[0], tiles[way_len - 1], way_obj, true)
         if ( err != null ) {
-          gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles_build[1]) + " to tile " + coord3d_to_string(tiles_build[way_len - 3]), tiles[0])
-          err = null
+          gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles_build[1]) + " to tile " + coord3d_to_string(tiles_build[tiles_build.len()-1]), tiles[0])
         }
-        local t = 1
-        if ( tiles[way_len - t].get_way_dirs(wt) == 3 ) {
-          t = 0
-        }
-        if ( print_message_box == 1 ) {
-          gui.add_message_at(b_player, "  build tiles_build[" + (way_len - 3) + "] " + coord3d_to_string(tiles_build[way_len - 3]) + " to tiles[" + (way_len - 1) + "] " + coord3d_to_string(tiles[way_len - 1]), start_field)
-        }
-        err = command_x.build_way(b_player, tiles_build[way_len - 3], tiles[way_len - 1], way_obj, true)
-        if ( err != null ) {
-          gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles_build[way_len - 3]) + " to tile " + coord3d_to_string(tiles[way_len - 1]), tiles[0])
-          err = null
-        }
+        /*if ( err == null ) {
+          err = command_x.build_way(b_player, tiles_build[tiles_build.len()-1], tiles[way_len - 1], way_obj, true)
+          if ( err != null ) {
+            gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles_build[tiles_build.len()-1]) + " to tile " + coord3d_to_string(tiles[way_len - 1]), tiles[0])
+          }
+        }*/
+      }
 
+      if ( err != null ) {
+        err = null
+
+        /*err = command_x.build_way(b_player, tiles[0], tiles_build[1], way_obj, true)
+        if ( err == null ) {
+          if ( print_message_box == 3 ) {
+            gui.add_message_at(b_player, "  build tiles_build[1] " + coord3d_to_string(tiles_build[1]) + " to tiles_build[" + (way_len - 3) + "] " + coord3d_to_string(tiles_build[way_len - 3]), start_field)
+          }
+          err = command_x.build_way(b_player, tiles_build[1], tiles_build[way_len - 3], way_obj, true)
+          if ( err != null ) {
+            gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles_build[1]) + " to tile " + coord3d_to_string(tiles_build[way_len - 3]), tiles[0])
+            err = null
+          }
+          local t = 1
+          if ( tiles[way_len - t].get_way_dirs(wt) == 3 ) {
+            t = 0
+          }
+          if ( print_message_box == 3 ) {
+            gui.add_message_at(b_player, "  build tiles_build[" + (way_len - 3) + "] " + coord3d_to_string(tiles_build[way_len - 3]) + " to tiles[" + (way_len - 1) + "] " + coord3d_to_string(tiles[way_len - 1]), start_field)
+          }
+          err = command_x.build_way(b_player, tiles_build[way_len - 3], tiles[way_len - 1], way_obj, true)
+          if ( err != null ) {
+            gui.add_message_at(b_player, " ERROR => build tile " + coord3d_to_string(tiles_build[way_len - 3]) + " to tile " + coord3d_to_string(tiles[way_len - 1]), tiles[0])
+            err = null
+          }
+        }*/
       }
     }
 
@@ -3537,7 +3584,7 @@ function build_double_track(start_field, wt, station_len) {
 
             for ( local j=0; j < signal.len(); j++ ) {
 
-              if ( print_message_box == 1 ) {
+              if ( print_message_box == 3 ) {
                 gui.add_message_at(b_player, "signal to tile " + coord3d_to_string(tile_x(signal[j].coor.x, signal[j].coor.y, signal[j].coor.z)), world.get_time())
               }
 
@@ -3648,7 +3695,6 @@ function check_way_line(start, end, wt, l, c, r_line) {
   gui.add_message_at(our_player, "count " + c, world.get_time())
 */
   nexttile.reverse()
-
   if ( c == 0 ) {
     // return way line
     if ( l == 0 ) {
@@ -4432,6 +4478,43 @@ function optimize_way_line(route, wt, int_run, o_line) {
     }
 
     local tile_2_speed = 0
+
+    // check narrow diagonal double way
+    local narrow_diagonal = false
+    if ( dir.is_threeway(tile_1_d) && dir.is_threeway(tile_3_d) && wt == wt_rail ) {
+      switch(tile_2_d) {
+        case 3:
+          check_way_tile[3] = tile_x(check_way_tile[1].x+1, check_way_tile[1].y-1, check_way_tile[1].z)
+          break
+        case 6:
+          check_way_tile[3] = tile_x(check_way_tile[1].x+1, check_way_tile[1].y+1, check_way_tile[1].z)
+          break
+        case 9:
+          check_way_tile[3] = tile_x(check_way_tile[1].x-1, check_way_tile[1].y-1, check_way_tile[1].z)
+          break
+        case 12:
+          check_way_tile[3] = tile_x(check_way_tile[1].x-1, check_way_tile[1].y+1, check_way_tile[1].z)
+          break
+      }
+      local t2_sig = check_way_tile[1].find_object(mo_signal)
+      local t4_sig = check_way_tile[3].find_object(mo_signal)
+      //gui.add_message_at(our_player, " check narrow diagonal double way sigs " + t2_sig + " - " + t4_sig, world.get_time())
+      //gui.add_message_at(our_player, i +" tile " + coord3d_to_string(route[i]) + " check_way_tile[0] " + coord3d_to_string(check_way_tile[0]), world.get_time())
+      if ( t2_sig || t4_sig ) {
+        for ( local j = 2; j < 26; j += 2 ) {
+          local k = (i-1) + j
+          local t = tile_x(route[k].x, route[k].y, route[k].z)
+          local td = t.get_way_dirs(wt)
+            //gui.add_message_at(our_player, k + " check narrow diagonal double way  " + coord3d_to_string(t) + " td " + td, world.get_time())
+          if ( td != 15 ) {
+            i = k
+            narrow_diagonal = true
+            break
+          }
+        }
+      }
+    }
+    if ( narrow_diagonal ) { continue }
 
     // START :: remove diagonal double ways without spacing
     if ( dir.is_threeway(tile_1_d)  &&  dir.is_threeway(tile_3_d) ) {
