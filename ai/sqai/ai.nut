@@ -121,7 +121,7 @@ function start(pl_nr)
     }
   }
   //build_check_month += abs(player_count / our_player_nr)
-  build_check_month += (abs(player_sai_count / 3) * world.get_time().ticks_per_month)
+  build_check_month += (abs(player_sai_count / 2) * world.get_time().ticks_per_month)
   if ( ( player_sai_count % 3 ) == 0 ) {
     factory_strategie = 1
     build_check_month -= world.get_time().ticks_per_month
